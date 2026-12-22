@@ -1,2 +1,10 @@
 allowBuilds:
   esbuild: true
+
+# css-what <8.1.0 (GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942,
+# GHSA-9j36-46c5-8qff) and domutils <4.1.0 (GHSA-42h4-gpjh-8xhf and four more).
+# svgo 4.1.0, the newest release, still asks for css-select ^6 and css-what ^7.
+# Remove once astro's svgo asks for css-select >=7 and css-what >=8.1.
+overrides:
+  'svgo>css-select': ^7.0.0
+  'svgo>css-what': ^8.1.0
