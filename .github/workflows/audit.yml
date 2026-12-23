@@ -29,7 +29,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
 
       # Lockfile-only: no `pnpm install`, which keeps the run inside the
       # studio's poll budget. `|| true` is load-bearing — pnpm audit exits

@@ -2,7 +2,7 @@
 # field in package.json — but pnpm 11 needs Node >= 22.13 while Netlify's
 # build image still defaults to Node 20, so the version must be pinned here.
 [build.environment]
-  NODE_VERSION = "22"
+  NODE_VERSION = "24"
 
 # The site's build cache once carried an npm-era node_modules (old CJS
 # `cookie`), which broke astro's ESM imports after the pnpm switch. Wiping
