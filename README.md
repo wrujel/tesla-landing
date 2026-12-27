@@ -73,6 +73,7 @@
 - [x] Sections and navigation built from one list, so their order always matches
 - [x] Built with Astro for fast static site generation
 - [x] TypeScript strict mode
+- [x] Unit tests with Vitest
 
 ## Tech Stack
 
@@ -84,21 +85,21 @@
 
 ### Prerequisites
 
-- Node.js 16+
-- npm
+- Node.js 24 (Astro 7 needs at least 22.23.4)
+- pnpm 11
 
 ### Installation
 
 ```bash
 git clone https://github.com/wrujel/tesla-landing.git
 cd tesla-landing
-npm install
+pnpm install
 ```
 
 ### Running locally
 
 ```bash
-npm run dev
+pnpm dev
 ```
 
 Open [http://localhost:4321](http://localhost:4321) with your browser to see the result.
@@ -106,16 +107,18 @@ Open [http://localhost:4321](http://localhost:4321) with your browser to see the
 ### Build
 
 ```bash
-npm run build
+pnpm build
 ```
 
-| Command             | Action                                           |
-| :------------------ | :----------------------------------------------- |
-| `npm install`       | Installs dependencies                            |
-| `npm run dev`       | Starts local dev server at `localhost:4321`      |
-| `npm run build`     | Build your production site to `./dist/`          |
-| `npm run preview`   | Preview your build locally, before deploying     |
-| `npm run astro ...` | Run CLI commands like `astro add`, `astro check` |
+| Command              | Action                                           |
+| :------------------- | :----------------------------------------------- |
+| `pnpm install`       | Installs dependencies                            |
+| `pnpm dev`           | Starts local dev server at `localhost:4321`      |
+| `pnpm build`         | Build your production site to `./dist/`          |
+| `pnpm preview`       | Preview your build locally, before deploying     |
+| `pnpm astro ...`     | Run CLI commands like `astro add`, `astro check` |
+| `pnpm test`          | Runs the unit tests                              |
+| `pnpm test:coverage` | Runs the unit tests with a coverage report       |
 
 ## Environment Variables
 
@@ -157,12 +160,17 @@ This project does not require any environment variables for basic usage.
 │   │   ├── index.astro
 │   │   ├── menu.astro
 │   │   └── shop.astro
-│   └── scripts/
-│       └── cart.ts
+│   ├── scripts/
+│   │   └── cart.ts
+│   └── styles/
+│       └── global.css
+├── tests/
 ├── astro.config.mjs
+├── netlify.toml
 ├── package.json
-├── tailwind.config.cjs
-└── tsconfig.json
+├── pnpm-lock.yaml
+├── tsconfig.json
+└── vitest.config.ts
 ```
 
 ## Demo
