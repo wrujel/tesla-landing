@@ -1,0 +1,183 @@
+---
+import ProductIllustration from "../components/ProductIllustration.astro";
+import { categories, formatPrice, products } from "../data/shop";
+import PageLayout from "../layouts/PageLayout.astro";
+
+const filters = [{ id: "all", label: "All" }, ...categories];
+---
+
+<PageLayout title="Shop">
+  <div class="flex items-start justify-between gap-6">
+    <h1 class="text-[40px] font-medium leading-[48px] tracking-[-0.6px]">Shop</h1>
+    <button id="cart-open" type="button" class="mt-1 h-10 shrink-0 cursor-pointer rounded bg-[#f4f4f4] px-5 text-sm font-medium transition-colors hover:bg-[#e2e3e5]">
+      Cart (<span id="cart-count">0</span>)
+    </button>
+  </div>
+
+  <nav aria-label="Product categories" class="-mx-6 mt-6 overflow-x-auto px-6 sm:mx-0 sm:px-0">
+    <ul class="flex gap-1 whitespace-nowrap text-sm font-medium">
+      {filters.map(({id, label}) => (
+        <li>
+          <a
+            href={`#${id}`}
+            data-filter={id}
+            aria-current={id === "all" ? "true" : undefined}
+            class="block rounded px-4 py-2 text-[#393c41] transition-colors hover:bg-[#f4f4f4] aria-[current=true]:bg-[#171a20] aria-[current=true]:text-white"
+          >{label}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+
+  <ul class="mt-8 grid grid-cols-1 gap-x-6 gap-y-10 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    {products.map(({id, name, category, detail, price, badge, soldOut}) => (
+      <li data-category={category} class="flex flex-col">
+        <div class="relative flex aspect-square items-center justify-center rounded bg-[#f4f4f4] p-8">
+          {badge && <span class="absolute left-4 top-4 text-xs font-medium text-[#393c41]">{badge}</span>}
+          <ProductIllustration id={id}/>
+        </div>
+        <h2 class="mt-4 text-base font-medium leading-6">{name}</h2>
+        <p class="text-sm text-[#5c5e62]">{detail}</p>
+        <div class="mt-auto flex items-center justify-between gap-4 pt-4">
+          <span class="text-sm font-medium">{formatPrice(price)}</span>
+          <button
+            type="button"
+            data-add={id}
+            aria-label={soldOut ? `${name} is sold out` : `Add ${name} to cart`}
+            disabled={soldOut}
+            class="h-9 cursor-pointer rounded bg-[#3e6ae1] px-4 text-sm font-medium text-white transition-colors hover:bg-[#3457b1] disabled:cursor-not-allowed disabled:bg-[#e2e3e5] disabled:text-[#5c5e62]"
+          >{soldOut ? "Sold out" : "Add to cart"}</button>
+        </div>
+      </li>
+    ))}
+  </ul>
+
+  <dialog id="cart" aria-labelledby="cart-title" class="m-0 ml-auto h-dvh max-h-none w-full max-w-[420px] bg-white text-[#171a20] backdrop:bg-black/50">
+    <div class="flex h-full flex-col p-6">
+      <div class="flex items-center justify-between">
+        <h2 id="cart-title" class="text-2xl font-medium">Cart</h2>
+        <form method="dialog">
+          <button class="-mr-3 h-10 cursor-pointer rounded px-3 text-sm font-medium transition-colors hover:bg-[#f4f4f4]">Close</button>
+        </form>
+      </div>
+
+      <p id="cart-empty" class="mt-8 text-sm text-[#5c5e62]">Your cart is empty. Add something from the shop to see it here.</p>
+      <ul id="cart-lines" class="mt-4 flex-1 divide-y divide-[#e2e3e5] overflow-y-auto"></ul>
+
+      <div id="cart-summary" class="border-t border-[#e2e3e5] pt-4">
+        <p class="flex justify-between text-base font-medium"><span>Subtotal</span><span id="cart-total"></span></p>
+        <button id="cart-checkout" type="button" class="mt-4 h-10 w-full cursor-pointer rounded bg-[#3e6ae1] text-sm font-medium text-white transition-colors hover:bg-[#3457b1]">Check out</button>
+      </div>
+      <p id="cart-note" role="status" class="mt-3 text-sm text-[#5c5e62]"></p>
+    </div>
+  </dialog>
+
+  <template id="cart-line">
+    <li class="flex items-center justify-between gap-4 py-4">
+      <div>
+        <p data-name class="text-sm font-medium"></p>
+        <p data-price class="text-sm text-[#5c5e62]"></p>
+      </div>
+      <div class="flex items-center text-sm font-medium">
+        <button type="button" data-step="-1" class="size-9 cursor-pointer rounded bg-[#f4f4f4] transition-colors hover:bg-[#e2e3e5]">-</button>
+        <span data-quantity class="w-9 text-center tabular-nums"></span>
+        <button type="button" data-step="1" class="size-9 cursor-pointer rounded bg-[#f4f4f4] transition-colors hover:bg-[#e2e3e5]">+</button>
+      </div>
+    </li>
+  </template>
+</PageLayout>
+
+<script>
+  // The category lives in the hash, so the menu page can link straight to it.
+  const filterLinks = document.querySelectorAll<HTMLElement>("[data-filter]");
+  const cards = document.querySelectorAll<HTMLElement>("[data-category]");
+
+  const applyFilter = () => {
+    const requested = location.hash.slice(1);
+    const known = [...filterLinks].some((link) => link.dataset.filter === requested);
+    const active = known ? requested : "all";
+
+    filterLinks.forEach((link) => {
+      if (link.dataset.filter === active) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    });
+    cards.forEach((card) => {
+      card.hidden = active !== "all" && card.dataset.category !== active;
+    });
+  };
+
+  window.addEventListener("hashchange", applyFilter);
+  applyFilter();
+</script>
+
+<script>
+  import { formatPrice } from "../data/shop";
+  import { cartCount, cartLines, cartTotal, loadCart, saveCart, setQuantity } from "../scripts/cart";
+
+  const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const dialog = byId<HTMLDialogElement>("cart");
+  const list = byId("cart-lines");
+  const template = byId<HTMLTemplateElement>("cart-line");
+  const note = byId("cart-note");
+
+  let cart = loadCart();
+
+  const render = () => {
+    const lines = cartLines(cart);
+    byId("cart-count").textContent = String(cartCount(cart));
+    byId("cart-total").textContent = formatPrice(cartTotal(cart));
+    byId("cart-empty").hidden = lines.length > 0;
+    byId("cart-summary").hidden = lines.length === 0;
+
+    list.replaceChildren(
+      ...lines.map(({ product, quantity }) => {
+        const line = template.content.cloneNode(true) as DocumentFragment;
+        line.querySelector("[data-name]")!.textContent = product.name;
+        line.querySelector("[data-price]")!.textContent = formatPrice(product.price * quantity);
+        line.querySelector("[data-quantity]")!.textContent = String(quantity);
+        line.querySelectorAll<HTMLElement>("[data-step]").forEach((button) => {
+          button.dataset.id = product.id;
+          button.setAttribute("aria-label", `${button.dataset.step === "1" ? "Add" : "Remove"} one ${product.name}`);
+        });
+        return line;
+      }),
+    );
+  };
+
+  const change = (id: string, step: number) => {
+    cart = setQuantity(cart, id, (cart[id] ?? 0) + step);
+    saveCart(cart);
+    note.textContent = "";
+    render();
+  };
+
+  document.querySelectorAll<HTMLElement>("[data-add]").forEach((button) => {
+    button.addEventListener("click", () => {
+      change(button.dataset.add!, 1);
+      dialog.showModal();
+    });
+  });
+
+  list.addEventListener("click", (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLElement>("[data-step]");
+    if (!button) return;
+    const { id, step } = button.dataset;
+    change(id!, Number(step));
+    // Rendering replaced the button, so hand focus to its successor.
+    list.querySelector<HTMLElement>(`[data-id="${id}"][data-step="${step}"]`)?.focus();
+  });
+
+  byId("cart-open").addEventListener("click", () => dialog.showModal());
+  byId("cart-checkout").addEventListener("click", () => {
+    note.textContent = "This is a simulated shop, so nothing was ordered or charged.";
+  });
+  dialog.addEventListener("click", (event) => {
+    // The panel's content covers the dialog, so only the backdrop hits it.
+    if (event.target === dialog) dialog.close();
+  });
+  dialog.addEventListener("close", () => {
+    note.textContent = "";
+  });
+
+  render();
+</script>

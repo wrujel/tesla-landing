@@ -1,0 +1,145 @@
+---
+import CarIllustration from "../components/CarIllustration.astro";
+import { chargingSessions, orders, owner, vehicles } from "../data/account";
+import { formatPrice } from "../data/shop";
+import PageLayout from "../layouts/PageLayout.astro";
+
+const sections = [
+  { id: "garage", label: "Garage" },
+  { id: "charging", label: "Charging" },
+  { id: "orders", label: "Orders" },
+  { id: "profile", label: "Profile" },
+];
+
+const energy = chargingSessions.reduce((sum, session) => sum + session.energy, 0);
+const cost = chargingSessions.reduce((sum, session) => sum + session.cost, 0);
+const chargingTotals = [
+  { label: "Energy added", value: `${energy} kWh` },
+  { label: "Spent on charging", value: formatPrice(cost) },
+  { label: "Average per kWh", value: formatPrice(cost / energy) },
+];
+
+const profile = [
+  { label: "Name", value: owner.name },
+  { label: "Email", value: owner.email },
+  { label: "Phone", value: owner.phone },
+  { label: "Address", value: owner.address },
+  { label: "Payment method", value: owner.payment },
+  { label: "Member since", value: owner.memberSince },
+];
+
+const heading = "text-2xl font-medium leading-8";
+const headCell = "py-3 pr-6 last:pr-0 text-left font-medium text-[#5c5e62]";
+const cell = "py-4 pr-6 last:pr-0 align-top";
+---
+
+<PageLayout title="Account">
+  <div class="gap-16 lg:grid lg:grid-cols-[200px_1fr]">
+    <nav aria-label="Account sections" class="-mx-4 mb-10 overflow-x-auto lg:sticky lg:top-[104px] lg:mb-0 lg:self-start">
+      <ul class="flex text-sm font-medium lg:flex-col">
+        {sections.map(({id, label}) => (
+          <li><a href={`#${id}`} class="block rounded px-4 py-2 text-[#393c41] transition-colors hover:bg-[#f4f4f4]">{label}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="min-w-0 space-y-16">
+      <h1 class="text-[40px] font-medium leading-[48px] tracking-[-0.6px]">Hi, {owner.firstName}</h1>
+
+      <section id="garage" class="scroll-mt-20">
+        <h2 class={heading}>Garage</h2>
+        <ul class="mt-6 grid gap-6 md:grid-cols-2">
+          {vehicles.map((vehicle) => (
+            <li class="rounded bg-[#f4f4f4] p-6">
+              <h3 class="text-xl font-medium leading-7">{vehicle.name}</h3>
+              <p class="text-sm text-[#5c5e62]">{vehicle.model}</p>
+              <CarIllustration color={vehicle.color} class="my-6 w-full"/>
+              <div class="flex items-baseline justify-between text-sm">
+                <span class="font-medium">{vehicle.battery}%</span>
+                <span class="text-[#5c5e62]">{vehicle.range} mi of range</span>
+              </div>
+              <div
+                role="meter"
+                aria-label={`${vehicle.name} battery`}
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow={vehicle.battery}
+                aria-valuetext={`${vehicle.battery}%`}
+                class="mt-2 h-2 overflow-hidden rounded-full bg-[#cdd9f8]"
+              >
+                <div class="h-full rounded-full bg-[#3e6ae1]" style={`width: ${vehicle.battery}%`}></div>
+              </div>
+              <dl class="mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm [&>dd]:text-right [&>dt]:text-[#5c5e62]">
+                <dt>Status</dt><dd>{vehicle.status}</dd>
+                <dt>Odometer</dt><dd>{vehicle.odometer.toLocaleString("en-US")} mi</dd>
+                <dt>Software</dt><dd>{vehicle.software}</dd>
+              </dl>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="charging" class="scroll-mt-20">
+        <h2 class={heading}>Charging in December</h2>
+        <dl class="mt-6 grid gap-6 sm:grid-cols-3">
+          {chargingTotals.map(({label, value}) => (
+            <div>
+              <dt class="text-sm text-[#5c5e62]">{label}</dt>
+              <dd class="mt-1 text-[28px] font-medium leading-9">{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <div class="mt-6 overflow-x-auto">
+          <table class="w-full min-w-[600px] text-sm">
+            <thead>
+              <tr class="border-b border-[#d0d1d2]">
+                <th scope="col" class={headCell}>Date</th>
+                <th scope="col" class={headCell}>Location</th>
+                <th scope="col" class={headCell}>Vehicle</th>
+                <th scope="col" class={`${headCell} text-right`}>Energy</th>
+                <th scope="col" class={`${headCell} text-right`}>Cost</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#e2e3e5]">
+              {chargingSessions.map((session) => (
+                <tr>
+                  <td class={`${cell} whitespace-nowrap`}>{session.date}</td>
+                  <td class={cell}>{session.place}</td>
+                  <td class={cell}>{session.vehicle}</td>
+                  <td class={`${cell} text-right tabular-nums`}>{session.energy} kWh</td>
+                  <td class={`${cell} text-right tabular-nums`}>{formatPrice(session.cost)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="orders" class="scroll-mt-20">
+        <h2 class={heading}>Orders</h2>
+        <ul class="mt-4 divide-y divide-[#e2e3e5]">
+          {orders.map((order) => (
+            <li class="grid gap-x-6 gap-y-1 py-5 text-sm sm:grid-cols-[1fr_auto]">
+              <h3 class="text-base font-medium leading-6">{order.items.join(", ")}</h3>
+              <p class="font-medium sm:text-right">{formatPrice(order.total)}</p>
+              <p class="text-[#5c5e62]">Order {order.id}, placed {order.date}</p>
+              <p class="sm:text-right">{order.status}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="profile" class="scroll-mt-20">
+        <h2 class={heading}>Profile</h2>
+        <dl class="mt-6 grid gap-x-6 gap-y-6 text-sm sm:grid-cols-2">
+          {profile.map(({label, value}) => (
+            <div>
+              <dt class="text-[#5c5e62]">{label}</dt>
+              <dd class="mt-1 font-medium">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    </div>
+  </div>
+</PageLayout>

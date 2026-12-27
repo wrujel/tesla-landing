@@ -1,0 +1,20 @@
+---
+import LandingHeader from "../components/LandingHeader.astro";
+import Layout from "./Layout.astro";
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<Layout title={`${title} | Tesla Landing`}>
+  <LandingHeader tone="black" solid current={title}/>
+  <main class="mx-auto min-h-screen w-full max-w-[1280px] px-6 pt-[104px] pb-20 text-[#171a20] sm:px-12">
+    <slot/>
+  </main>
+  <footer class="border-t border-[#e2e3e5] px-6 py-6 text-center text-xs text-[#5c5e62]">
+    This is a simulated page. Every product, order and person on it is made up.
+  </footer>
+</Layout>

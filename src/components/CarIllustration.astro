@@ -1,0 +1,32 @@
+---
+interface Props {
+  color: string;
+  class?: string;
+}
+
+const { color, class: className } = Astro.props;
+---
+
+<svg class={className} viewBox="0 0 400 130" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="200" cy="116" rx="182" ry="7" fill="#171a20" opacity="0.14"/>
+  <path
+    d="M18 92C14 78 20 66 38 61C62 55 88 52 108 49C134 30 166 17 206 17C250 17 284 33 312 51C340 54 366 58 378 66C387 73 388 86 385 95C383 101 378 103 370 103H34C25 103 20 100 18 92Z"
+    fill={color}
+    stroke="#8e939b"
+    stroke-width="1.5"
+  />
+  <path d="M124 51C146 35 174 26 200 25V51Z" fill="#4b525d"/>
+  <path d="M208 25C240 25 268 35 294 52L208 51Z" fill="#4b525d"/>
+  <path d="M204 51V98M112 53C108 70 110 86 118 98" stroke="#8e939b" stroke-width="1.2" fill="none" opacity="0.7"/>
+  <path d="M176 60H192M268 60H284" stroke="#8e939b" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M24 72C32 66 44 65 54 66C48 72 36 75 24 76Z" fill="#dfe8f5" stroke="#8e939b" stroke-width="1"/>
+  <path d="M384 72C376 67 362 66 352 68C360 74 374 77 386 77Z" fill="#d5303e"/>
+  {[88, 314].map((cx) => (
+    <g>
+      <circle cx={cx} cy="94" r="24" fill="#1d2026"/>
+      <circle cx={cx} cy="94" r="16" fill="#9da2aa"/>
+      <path d={`M${cx} 78V110M${cx - 16} 94H${cx + 16}M${cx - 11.3} 82.7L${cx + 11.3} 105.3M${cx - 11.3} 105.3L${cx + 11.3} 82.7`} stroke="#5b616b" stroke-width="3"/>
+      <circle cx={cx} cy="94" r="4" fill="#1d2026"/>
+    </g>
+  ))}
+</svg>

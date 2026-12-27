@@ -1,0 +1,53 @@
+---
+import { locations, menuGroups, questions } from "../data/menu";
+import PageLayout from "../layouts/PageLayout.astro";
+---
+
+<PageLayout title="Menu">
+  <h1 class="text-[40px] font-medium leading-[48px] tracking-[-0.6px]">Menu</h1>
+
+  <div class="mt-10 grid grid-cols-1 gap-x-6 gap-y-12 min-[480px]:grid-cols-2 lg:grid-cols-4">
+    {menuGroups.map(({title, links}) => (
+      <nav aria-label={title}>
+        <h2 class="text-sm text-[#5c5e62]">{title}</h2>
+        <ul class="-mx-3 mt-2 text-xl font-medium leading-7">
+          {links.map(({label, href}) => (
+            <li><a href={href} class="block rounded px-3 py-2 transition-colors hover:bg-[#f4f4f4]">{label}</a></li>
+          ))}
+        </ul>
+      </nav>
+    ))}
+  </div>
+
+  <div class="mt-20 grid gap-x-16 gap-y-16 lg:grid-cols-2">
+    <section>
+      <h2 class="text-2xl font-medium leading-8">Find us</h2>
+      <ul class="mt-4 divide-y divide-[#e2e3e5]">
+        {locations.map(({name, type, address, hours}) => (
+          <li class="grid grid-cols-[1fr_auto] gap-x-6 gap-y-1 py-5 text-sm">
+            <h3 class="text-base font-medium leading-6">{name}</h3>
+            <p class="leading-6">{hours}</p>
+            <p class="col-span-2 text-[#5c5e62]">{type}, {address}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="text-2xl font-medium leading-8">Support</h2>
+      <div class="mt-4 divide-y divide-[#e2e3e5]">
+        {questions.map(({question, answer}) => (
+          <details class="group py-5">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-6 text-base font-medium leading-6 [&::-webkit-details-marker]:hidden">
+              {question}
+              <svg class="size-4 shrink-0 transition-transform group-open:rotate-180" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 6L8 11L13 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </summary>
+            <p class="max-w-[60ch] pt-3 text-sm leading-6 text-[#5c5e62]">{answer}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  </div>
+</PageLayout>

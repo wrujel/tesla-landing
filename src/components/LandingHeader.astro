@@ -1,55 +1,124 @@
 ---
 import Logo from "./Logo.astro";
+import { energyLinks, pageLinks, vehicleLinks } from "../data/navigation";
 
+interface Props {
+  /** Text color before any landing section takes over. */
+  tone?: "white" | "black";
+  /** Gives the header its own background, for pages that scroll under it. */
+  solid?: boolean;
+  /** Label of the page link to mark as the current page. */
+  current?: string;
+}
+
+const { tone = "white", solid = false, current } = Astro.props;
 ---
 
-<header id="landing-header" class="flex items-center z-30 fixed top-0 h-14 w-full justify-between">
+<header
+  id="landing-header"
+  data-tone={tone}
+  class:list={[
+    "flex items-center z-30 fixed top-0 h-14 w-full justify-between text-white data-[tone=black]:text-black",
+    solid && "bg-white/85 backdrop-blur-lg",
+  ]}
+>
   <div class="h-full flex flex-grow basis-0 pl-[32px] items-center justify-start">
     <Logo/>
   </div>
 
-  <nav class="h-full items-center justify-center hidden xl:flex">
+  <nav aria-label="Products" class="h-full items-center justify-center hidden xl:flex">
     <ul class="h-full flex items-center text-sm font-medium px-2 [&>li>a]:py-2 [&>li>a]:px-4 [&>li>a]:transition-colors [&>li>a]:duration-500 text-current">
-      <li><a href="#">Model S</a></li>
-      <li><a href="#">Model 3</a></li>
-      <li><a href="#">Model X</a></li>
-      <li><a href="#">Model Y</a></li>
-      <li><a href="#">Solar Roof</a></li>
-      <li><a href="#">Solar Panels</a></li>
-      <li><a href="#">Powerwall</a></li>
+      {[...vehicleLinks, ...energyLinks].map(({label, href}) => (
+        <li><a href={href}>{label}</a></li>
+      ))}
     </ul>
   </nav>
 
-  <nav class="h-full flex-grow justify-end basis-0 items-center pr-[32px] hidden sm:flex">
+  <nav aria-label="Site" class="h-full flex flex-grow justify-end basis-0 items-center pr-[16px] sm:pr-[32px]">
     <ul class="h-full flex items-center text-sm font-medium [&>li>a]:py-2 [&>li>a]:px-4 [&>li>a]:transition-colors [&>li>a]:duration-500 text-current">
-      <li><a href="#">Shop</a></li>
-      <li><a href="#">Account</a></li>
-      <li><a href="#">Menu</a></li>
+      {pageLinks.map(({label, href}) => (
+        <li class:list={[label !== "Menu" && "hidden sm:block"]}>
+          <a
+            href={href}
+            aria-current={label === current ? "page" : undefined}
+            class="aria-[current=page]:underline underline-offset-[6px] decoration-2"
+          >{label}</a>
+        </li>
+      ))}
     </ul>
   </nav>
 
-  <div 
+  <div
     id="menu-backdrop"
-    class="absolute bg-black/5 backdrop-blur-lg rounded translate-x-[var(--left)] translate-y-[12px] w-[var(--width)] transition-all duration-500 ease-in-out opacity-0 -z-10 py-[16px] left-0 top-0"
-  />
+    class="absolute rounded translate-x-[var(--left)] translate-y-[12px] w-[var(--width)] -z-10 py-[16px] left-0 top-0 pointer-events-none"
+  ></div>
 </header>
 
+<style>
+  /*
+   * The hero video cuts between dark and bright shots, so no single tint shows
+   * up on every frame. A mid-gray fill lightens dark frames and darkens bright
+   * ones; the light and dark hairlines outline the pill on frames that happen
+   * to match the fill.
+   */
+  #menu-backdrop {
+    background-color: rgb(90 90 90 / 0.7);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.3),
+      0 0 0 1px rgb(0 0 0 / 0.15);
+    backdrop-filter: blur(16px);
+    opacity: 0;
+    transition:
+      opacity 0.3s ease-in-out,
+      background-color 0.5s ease-in-out,
+      translate 0.5s ease-in-out,
+      width 0.5s ease-in-out;
+  }
+
+  /* Black labels need a lighter pill to stay readable. */
+  [data-tone="black"] #menu-backdrop {
+    background-color: rgb(140 140 140 / 0.35);
+  }
+
+  #menu-backdrop[data-visible] {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #menu-backdrop {
+      transition: none;
+    }
+  }
+</style>
+
 <script>
-  const listItem = document.querySelectorAll('#landing-header li')
   const menuBackDrop = document.querySelector('#menu-backdrop') as HTMLElement
 
-  listItem.forEach(item => {
-    item.addEventListener('mouseenter', () => {
-      const {left, top, width, height} = item.getBoundingClientRect()
-      menuBackDrop.style.setProperty('--left', `${left}px`)
-      menuBackDrop.style.setProperty('--width', `${width}px`)
-      menuBackDrop.style.opacity = '1'
-      menuBackDrop.style.visibility = 'visible'
-    })
+  const showBackDrop = (item: Element) => {
+    const {left, width} = item.getBoundingClientRect()
+    const appearing = !menuBackDrop.hasAttribute('data-visible')
 
-    item.addEventListener('mouseleave', () => {
-      menuBackDrop.style.opacity = '0'
-      menuBackDrop.style.visibility = 'hidden'
+    // Slide between items, but appear in place instead of flying in from the
+    // last hovered one.
+    if (appearing) menuBackDrop.style.transition = 'none'
+    menuBackDrop.style.setProperty('--left', `${left}px`)
+    menuBackDrop.style.setProperty('--width', `${width}px`)
+    if (appearing) {
+      menuBackDrop.getBoundingClientRect()
+      menuBackDrop.style.transition = ''
+    }
+    menuBackDrop.setAttribute('data-visible', '')
+  }
+
+  const hideBackDrop = () => menuBackDrop.removeAttribute('data-visible')
+
+  document.querySelectorAll('#landing-header ul').forEach(list => {
+    list.addEventListener('mouseleave', hideBackDrop)
+    list.addEventListener('focusout', hideBackDrop)
+
+    list.querySelectorAll('li').forEach(item => {
+      item.addEventListener('mouseenter', () => showBackDrop(item))
+      item.addEventListener('focusin', () => showBackDrop(item))
     })
   })
 </script>
@@ -67,8 +136,7 @@ import Logo from "./Logo.astro";
       const {isIntersecting} = entry
   
       if (isIntersecting) {
-        const color = entry.target.getAttribute('data-header-color')
-        $header.style.color = color || 'white'
+        $header.dataset.tone = entry.target.getAttribute('data-header-color') || 'white'
       }
     })
   }, observerOptions)

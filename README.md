@@ -29,7 +29,7 @@
 </div>
 
 <div align='center'>
-  A landing page inspired by Tesla's official website, built with Astro, TypeScript and Tailwind CSS. A video-backed hero opens onto snap-scrolling showcases for Model 3, Model Y, Model S, Model X, Solar Panels, Solar Roof and accessories, with a backdrop-blurred header that recolors per section through an IntersectionObserver.
+  A landing page inspired by Tesla's official website, built with Astro, TypeScript and Tailwind CSS. A video-backed hero opens onto snap-scrolling showcases for Model 3, Model Y, Model S, Model X, Solar Panels, Solar Roof, Powerwall and accessories, with a backdrop-blurred header that recolors per section through an IntersectionObserver. Simulated shop, account and menu pages round it out with made-up data.
 
   [Demo][demo-link] · [Report issue](/issues) · [Suggest something](/issues)
 </div>
@@ -55,11 +55,15 @@
 - [x] Tesla-inspired landing page design
 - [x] Smooth snap scrolling between sections
 - [x] Video background on hero section
-- [x] Interactive navigation with backdrop blur effect
+- [x] Interactive navigation with backdrop blur effect, visible over dark and bright video frames
+- [x] Navigation links that scroll to each section, from any page
 - [x] Section-aware header color changes using IntersectionObserver
 - [x] Product showcase sections for Model 3, Model Y, Model S, Model X
-- [x] Solar Panels and Solar Roof sections
+- [x] Solar Panels, Solar Roof and Powerwall sections
 - [x] Accessories section
+- [x] Simulated shop with category filters and a cart kept in localStorage
+- [x] Simulated account with garage, charging history, orders and profile
+- [x] Menu page with every link, locations and support questions
 - [x] Responsive design with Tailwind CSS
 - [x] Custom Gotham SSm A font
 - [x] Reusable ProductSection component with configurable props
@@ -123,15 +127,29 @@ This project does not require any environment variables for basic usage.
 │   └── screenshot.png
 ├── src/
 │   ├── components/
+│   │   ├── CarIllustration.astro
 │   │   ├── ChargeSection.astro
 │   │   ├── LandingHeader.astro
 │   │   ├── Logo.astro
 │   │   ├── MainSection.astro
+│   │   ├── PowerwallScene.astro
+│   │   ├── ProductIllustration.astro
 │   │   └── ProductSection.astro
+│   ├── data/
+│   │   ├── account.ts
+│   │   ├── menu.ts
+│   │   ├── navigation.ts
+│   │   └── shop.ts
 │   ├── layouts/
-│   │   └── Layout.astro
-│   └── pages/
-│       └── index.astro
+│   │   ├── Layout.astro
+│   │   └── PageLayout.astro
+│   ├── pages/
+│   │   ├── account.astro
+│   │   ├── index.astro
+│   │   ├── menu.astro
+│   │   └── shop.astro
+│   └── scripts/
+│       └── cart.ts
 ├── astro.config.mjs
 ├── package.json
 ├── tailwind.config.cjs
