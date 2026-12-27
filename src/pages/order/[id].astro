@@ -1,0 +1,131 @@
+---
+import CarIllustration from "../../components/CarIllustration.astro";
+import LineupVisual from "../../components/LineupVisual.astro";
+import { lineup, type LineupItem } from "../../data/lineup";
+import { orders } from "../../data/orders";
+import { formatPrice } from "../../data/shop";
+import PageLayout from "../../layouts/PageLayout.astro";
+
+export const getStaticPaths = () => lineup.map((item) => ({ params: { id: item.id }, props: { item } }));
+
+interface Props {
+  item: LineupItem;
+}
+
+const { item } = Astro.props;
+const { options, delivery, stock } = orders[item.id];
+
+const total = options.reduce((sum, { choices }) => sum + choices[0].price, 0);
+const [trims, paints] = options.map(({ choices }) => choices);
+const inventory = stock?.map(({ trim, paint, place }) => ({
+  trim,
+  paint,
+  place,
+  name: `${trims[trim].label}, ${paints[paint].label}`,
+  color: paints[paint].swatch!,
+  price: trims[trim].price + paints[paint].price,
+}));
+---
+
+<PageLayout title={`Order ${item.name}`}>
+  <div class="gap-16 lg:grid lg:grid-cols-[1fr_400px]">
+    <div class="lg:sticky lg:top-[104px] lg:self-start">
+      {item.kind === "vehicle" ? (
+        <div id="preview" class="flex aspect-[16/10] items-center justify-center rounded bg-[#f4f4f4] p-[8%]" style={`--paint: ${paints[0].swatch}`}>
+          <CarIllustration color="var(--paint)" class="w-full"/>
+        </div>
+      ) : (
+        <div class="aspect-[16/10] overflow-hidden rounded bg-[#f4f4f4]"><LineupVisual name={item.name} image={item.image}/></div>
+      )}
+    </div>
+
+    <form id="order" class="mt-10 lg:mt-0">
+      <h1 class="text-[40px] font-medium leading-[48px] tracking-[-0.6px]">{item.name}</h1>
+      <p class="mt-1 text-sm text-[#5c5e62]">Estimated delivery in {delivery}</p>
+
+      {options.map(({id, label, choices}) => (
+        <fieldset class="mt-10">
+          <legend class="text-xl font-medium leading-7">{label}</legend>
+          <div class="mt-4 space-y-3">
+            {choices.map((choice, index) => (
+              <label class="flex cursor-pointer items-center gap-4 rounded border-2 border-[#d0d1d2] px-4 py-3 text-sm transition-colors has-checked:border-[#3e6ae1] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[#3e6ae1]">
+                <input type="radio" name={id} value={index} data-price={choice.price} data-swatch={choice.swatch} checked={index === 0} class="sr-only"/>
+                {choice.swatch && <span class="size-7 shrink-0 rounded-full border border-[#8e939b]" style={`background: ${choice.swatch}`}></span>}
+                <span class="flex-1">
+                  <span class="block font-medium">{choice.label}</span>
+                  {choice.detail && <span class="block text-[#5c5e62]">{choice.detail}</span>}
+                </span>
+                <span>{choice.price ? formatPrice(choice.price) : "Included"}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ))}
+
+      <div class="mt-10 border-t border-[#e2e3e5] pt-6">
+        <p class="flex justify-between text-xl font-medium leading-7"><span>Total</span><output id="order-total">{formatPrice(total)}</output></p>
+        <button class="mt-4 h-10 w-full cursor-pointer rounded bg-[#3e6ae1] text-sm font-medium text-white transition-colors hover:bg-[#3457b1]">Place order</button>
+        <p id="order-note" role="status" class="mt-3 min-h-5 text-sm text-[#5c5e62]"></p>
+      </div>
+    </form>
+  </div>
+
+  {inventory && (
+    <section id="inventory" class="mt-20 scroll-mt-20">
+      <h2 class="text-2xl font-medium leading-8">In stock near you</h2>
+      <ul class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {inventory.map((car) => (
+          <li class="flex flex-col rounded bg-[#f4f4f4] p-6">
+            <CarIllustration color={car.color} class="mb-6 w-full"/>
+            <h3 class="text-base font-medium leading-6">{car.name}</h3>
+            <p class="text-sm text-[#5c5e62]">{car.place}</p>
+            <div class="mt-auto flex items-center justify-between gap-4 pt-4 text-sm font-medium">
+              <span>{formatPrice(car.price)}</span>
+              <button type="button" data-trim={car.trim} data-paint={car.paint} aria-label={`Choose ${car.name}`} class="h-9 cursor-pointer rounded bg-[#171a20] px-4 text-white transition-colors hover:bg-[#393c41]">Choose</button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</PageLayout>
+
+<script>
+  import { formatPrice } from "../../data/shop";
+
+  const form = document.querySelector("#order") as HTMLFormElement;
+  const total = document.querySelector("#order-total") as HTMLOutputElement;
+  const note = document.querySelector("#order-note") as HTMLElement;
+  const preview = document.querySelector<HTMLElement>("#preview");
+
+  const update = () => {
+    const chosen = [...form.querySelectorAll<HTMLInputElement>("input:checked")];
+    total.textContent = formatPrice(chosen.reduce((sum, { dataset }) => sum + Number(dataset.price), 0));
+    note.textContent = "";
+    const swatch = chosen.find(({ dataset }) => dataset.swatch)?.dataset.swatch;
+    if (swatch) preview?.style.setProperty("--paint", swatch);
+  };
+
+  form.addEventListener("change", update);
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    note.textContent = "This is a simulated order, so nothing was ordered or charged.";
+  });
+
+  document.querySelectorAll<HTMLElement>("[data-trim]").forEach((button) => {
+    button.addEventListener("click", () => {
+      for (const group of ["trim", "paint"]) {
+        form.querySelector<HTMLInputElement>(`[name="${group}"][value="${button.dataset[group]}"]`)!.checked = true;
+      }
+      // Stock cars come with the standard interior, which is what their price covers.
+      form.querySelector<HTMLInputElement>('[name="interior"][value="0"]')!.checked = true;
+      update();
+      const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
+      form.querySelector<HTMLInputElement>('[name="trim"]:checked')!.focus({ preventScroll: true });
+    });
+  });
+
+  // Browsers can restore earlier choices on reload or when going back.
+  window.addEventListener("pageshow", update);
+</script>

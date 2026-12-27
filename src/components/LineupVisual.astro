@@ -1,0 +1,10 @@
+---
+import PowerwallScene from "./PowerwallScene.astro";
+import type { LineupItem } from "../data/lineup";
+
+type Props = Pick<LineupItem, "name" | "image">;
+
+const { name, image } = Astro.props;
+---
+
+{image ? <img src={image} alt={name} class="h-full w-full object-cover object-center"> : <PowerwallScene/>}
