@@ -29,7 +29,7 @@
 </div>
 
 <div align='center'>
-  A landing page inspired by Tesla's official website, built with Astro, TypeScript and Tailwind CSS. A video-backed hero opens onto snap-scrolling showcases for Model 3, Model Y, Model S, Model X, Solar Panels, Solar Roof, Powerwall and accessories, with a backdrop-blurred header that recolors per section through an IntersectionObserver. Simulated shop, account and menu pages round it out with made-up data.
+  A landing page inspired by Tesla's official website, built with Astro, TypeScript and Tailwind CSS. A video-backed hero opens onto snap-scrolling showcases for Model 3, Model Y, Model S, Model X, Solar Panels, Solar Roof, Powerwall and accessories, with a backdrop-blurred header that recolors per section through an IntersectionObserver. Simulated order, demo drive, shop, account and menu pages round it out with made-up data.
 
   [Demo][demo-link] · [Report issue](/issues) · [Suggest something](/issues)
 </div>
@@ -67,7 +67,10 @@
 - [x] Responsive design with Tailwind CSS
 - [x] Custom Gotham SSm A font
 - [x] Reusable ProductSection component with configurable props
-- [x] CTA buttons (Order Now / Demo Drive)
+- [x] CTA buttons (Order Now / Demo Drive / Learn More) that lead to simulated pages
+- [x] Order page per product, with options, a running total and cars in stock
+- [x] Demo drive form and detail pages for the energy products
+- [x] Sections and navigation built from one list, so their order always matches
 - [x] Built with Astro for fast static site generation
 - [x] TypeScript strict mode
 
@@ -130,6 +133,7 @@ This project does not require any environment variables for basic usage.
 │   │   ├── CarIllustration.astro
 │   │   ├── ChargeSection.astro
 │   │   ├── LandingHeader.astro
+│   │   ├── LineupVisual.astro
 │   │   ├── Logo.astro
 │   │   ├── MainSection.astro
 │   │   ├── PowerwallScene.astro
@@ -137,14 +141,19 @@ This project does not require any environment variables for basic usage.
 │   │   └── ProductSection.astro
 │   ├── data/
 │   │   ├── account.ts
+│   │   ├── lineup.ts
 │   │   ├── menu.ts
 │   │   ├── navigation.ts
+│   │   ├── orders.ts
 │   │   └── shop.ts
 │   ├── layouts/
 │   │   ├── Layout.astro
 │   │   └── PageLayout.astro
 │   ├── pages/
+│   │   ├── learn/[id].astro
+│   │   ├── order/[id].astro
 │   │   ├── account.astro
+│   │   ├── demo-drive.astro
 │   │   ├── index.astro
 │   │   ├── menu.astro
 │   │   └── shop.astro

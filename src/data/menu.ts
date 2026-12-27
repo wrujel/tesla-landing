@@ -4,7 +4,7 @@ import { energyLinks, vehicleLinks, type NavLink } from "./navigation";
 import { categories } from "./shop";
 
 export const menuGroups: { title: string; links: NavLink[] }[] = [
-  { title: "Vehicles", links: vehicleLinks },
+  { title: "Vehicles", links: [...vehicleLinks, { label: "Demo Drive", href: "/demo-drive" }] },
   { title: "Energy", links: energyLinks },
   {
     title: "Shop",
@@ -25,10 +25,10 @@ export const menuGroups: { title: string; links: NavLink[] }[] = [
 ];
 
 export const locations = [
-  { name: "Austin South Lamar", type: "Store and service", address: "1820 Canyon Oak Blvd", hours: "10 AM to 7 PM" },
+  { name: "Austin South Lamar", type: "Store and service", address: "1820 Canyon Oak Blvd", hours: "10 AM to 7 PM", demoDrives: true },
   { name: "Waco Riverside", type: "Supercharger, 16 stalls", address: "305 Riverside Pkwy", hours: "Open 24 hours" },
   { name: "San Marcos Outlet", type: "Supercharger, 24 stalls", address: "4015 Outlet Center Dr", hours: "Open 24 hours" },
-  { name: "Round Rock", type: "Service center", address: "77 Limestone Way", hours: "8 AM to 6 PM" },
+  { name: "Round Rock", type: "Service center", address: "77 Limestone Way", hours: "8 AM to 6 PM", demoDrives: true },
 ];
 
 export const questions = [

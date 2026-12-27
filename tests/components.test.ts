@@ -9,13 +9,18 @@ import ProductSection from "../src/components/ProductSection.astro";
 import Layout from "../src/layouts/Layout.astro";
 import PageLayout from "../src/layouts/PageLayout.astro";
 import Account from "../src/pages/account.astro";
+import DemoDrive from "../src/pages/demo-drive.astro";
 import Index from "../src/pages/index.astro";
+import Learn, { getStaticPaths as learnPaths } from "../src/pages/learn/[id].astro";
 import Menu from "../src/pages/menu.astro";
+import Order, { getStaticPaths as orderPaths } from "../src/pages/order/[id].astro";
 import Shop from "../src/pages/shop.astro";
 import { orders, owner, vehicles } from "../src/data/account";
+import { energyProducts, lineup, vehicles as vehicleLineup } from "../src/data/lineup";
 import { locations, menuGroups, questions } from "../src/data/menu";
 import { energyLinks, pageLinks, vehicleLinks } from "../src/data/navigation";
-import { categories, products } from "../src/data/shop";
+import { details, orders as builds } from "../src/data/orders";
+import { categories, formatPrice, products } from "../src/data/shop";
 
 const render = async (component: Parameters<AstroContainer["renderToString"]>[0], options = {}) =>
   (await AstroContainer.create()).renderToString(component, options);
@@ -55,29 +60,34 @@ describe("ChargeSection", () => {
 });
 
 describe("ProductSection", () => {
-  const props = {
-    title: "Model 3",
+  const vehicle = {
+    id: "model-3",
+    name: "Model 3",
+    kind: "vehicle",
     description: "Lease from $399/mo",
-    src: "https://example.com/model-3.jpg",
+    descriptionHref: "/order/model-3",
+    image: "https://example.com/model-3.jpg",
   };
 
-  it("underlines the description by default", async () => {
-    const container = await AstroContainer.create();
-    const html = await container.renderToString(ProductSection, { props });
+  it("links a vehicle to its order page and the demo drive form", async () => {
+    const html = await render(ProductSection, { props: vehicle });
 
     expect(html).toContain("Model 3");
-    expect(html).toContain("Lease from $399/mo");
     expect(html).toContain('src="https://example.com/model-3.jpg"');
-    expect(html).toContain("underline underline-offset-[3px]");
+    expect(html).toMatch(/<a href="\/order\/model-3"[^>]*underline[^>]*>Lease from \$399\/mo<\/a>/);
+    expect(html).toMatch(/<a href="\/order\/model-3"[^>]*>Order Now<\/a>/);
+    expect(html).toMatch(/<a href="\/demo-drive#model-3"[^>]*>Demo Drive<\/a>/);
   });
 
-  it("omits the underline when underline is false", async () => {
-    const container = await AstroContainer.create();
-    const html = await container.renderToString(ProductSection, {
-      props: { ...props, underline: false },
+  it("links an energy product to its details and leaves a plain description plain", async () => {
+    const html = await render(ProductSection, {
+      props: { id: "powerwall", name: "Powerwall", kind: "energy", description: "Backup" },
     });
 
-    expect(html).not.toContain("underline underline-offset-[3px]");
+    expect(html).toMatch(/<a href="\/learn\/powerwall"[^>]*>Learn More<\/a>/);
+    expect(html).not.toContain("Demo Drive");
+    expect(html).not.toContain("underline");
+    expect(html).toContain("Powerwall mounted on a garage wall");
   });
 });
 
@@ -141,12 +151,21 @@ describe("index page", () => {
     }
   });
 
-  it("has a section for every product link in the nav", async () => {
+  it("lists the nav links in the order of the sections", async () => {
     const html = await render(Index);
 
-    for (const { href } of [...vehicleLinks, ...energyLinks]) {
-      expect(html).toMatch(new RegExp(`<section id="${href.replace("/#", "")}"`));
-    }
+    const sections = [...html.matchAll(/<section id="([^"]+)"/g)].map(([, id]) => id);
+    const nav = html.slice(html.indexOf('aria-label="Products"'), html.indexOf('aria-label="Site"'));
+    const links = [...nav.matchAll(/href="\/#([^"]+)"/g)].map(([, id]) => id);
+
+    expect(sections).toEqual(["home", ...links, "accessories"]);
+  });
+
+  it("has no placeholder links", async () => {
+    const html = await render(Index);
+
+    expect(html).not.toContain('href="#"');
+    expect(html).not.toMatch(/<a(?![^>]*href=)[^>]*>/);
   });
 });
 
@@ -195,8 +214,8 @@ describe("account page", () => {
 
 describe("menu page", () => {
   it("renders the locations, the questions and only links that resolve", async () => {
-    const [html, ...pages] = await Promise.all([Menu, Index, Shop, Account].map((page) => render(page)));
-    const targets: Record<string, string> = { "/": pages[0], "/shop": pages[1], "/account": pages[2] };
+    const [html, ...pages] = await Promise.all([Menu, Index, Shop, Account, DemoDrive].map((page) => render(page)));
+    const targets: Record<string, string> = { "/": pages[0], "/shop": pages[1], "/account": pages[2], "/demo-drive": pages[3] };
 
     for (const { name } of locations) expect(html).toContain(name);
     for (const { question } of questions) expect(html).toContain(question);
@@ -206,6 +225,60 @@ describe("menu page", () => {
       expect(targets).toHaveProperty([path]);
       // The shop filters by hash; everywhere else the hash is an element id.
       if (hash) expect(targets[path]).toContain(path === "/shop" ? `data-filter="${hash}"` : `id="${hash}"`);
+    }
+  });
+});
+
+describe("order pages", () => {
+  it("exist for every product, with the default build's total", async () => {
+    expect(orderPaths().map(({ params }) => params.id)).toEqual(lineup.map(({ id }) => id));
+
+    for (const { props } of orderPaths()) {
+      const { options } = builds[props.item.id];
+      const html = await render(Order, { props });
+      const total = options.reduce((sum, { choices }) => sum + choices[0].price, 0);
+
+      expect(html).toContain(`<title>Order ${props.item.name} | Tesla Landing</title>`);
+      expect(html).toContain(`id="order-total">${formatPrice(total)}</output>`);
+      expect(html.match(/<input[^>]*\schecked[\s>]/g)?.length).toBe(options.length);
+    }
+  });
+
+  it("list stock for vehicles only, priced from the build", async () => {
+    for (const { props } of orderPaths()) {
+      const { options, stock } = builds[props.item.id];
+      const html = await render(Order, { props });
+
+      expect(html.includes('id="inventory"')).toBe(props.item.kind === "vehicle");
+      for (const { trim, paint } of stock ?? []) {
+        expect(options.map(({ id }) => id)).toEqual(["trim", "paint", "interior"]);
+        expect(html).toContain(`${options[0].choices[trim].label}, ${options[1].choices[paint].label}`);
+        expect(html).toContain(formatPrice(options[0].choices[trim].price + options[1].choices[paint].price));
+      }
+    }
+  });
+});
+
+describe("learn pages", () => {
+  it("exist for every energy product and lead to its order page", async () => {
+    expect(learnPaths().map(({ params }) => params.id)).toEqual(energyProducts.map(({ id }) => id));
+
+    for (const { props } of learnPaths()) {
+      const html = await render(Learn, { props });
+
+      expect(html).toContain(details[props.item.id].summary);
+      expect(html).toContain(`href="/order/${props.item.id}"`);
+    }
+  });
+});
+
+describe("demo drive page", () => {
+  it("offers every vehicle at the locations that do demo drives", async () => {
+    const html = await render(DemoDrive);
+
+    for (const { id } of vehicleLineup) expect(html).toContain(`data-model="${id}"`);
+    for (const { name, demoDrives } of locations) {
+      expect(html.includes(`<option value="${name}"`)).toBe(Boolean(demoDrives));
     }
   });
 });

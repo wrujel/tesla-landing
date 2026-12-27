@@ -1,0 +1,48 @@
+---
+import LineupVisual from "../../components/LineupVisual.astro";
+import { energyProducts, type LineupItem } from "../../data/lineup";
+import { details } from "../../data/orders";
+import PageLayout from "../../layouts/PageLayout.astro";
+
+export const getStaticPaths = () => energyProducts.map((item) => ({ params: { id: item.id }, props: { item } }));
+
+interface Props {
+  item: LineupItem;
+}
+
+const { item } = Astro.props;
+const { summary, features, specs } = details[item.id];
+---
+
+<PageLayout title={item.name}>
+  <div class="flex flex-wrap items-end justify-between gap-x-16 gap-y-6">
+    <div>
+      <h1 class="text-[40px] font-medium leading-[48px] tracking-[-0.6px]">{item.name}</h1>
+      <p class="mt-2 max-w-[52ch] text-base leading-6 text-[#5c5e62]">{summary}</p>
+    </div>
+    <a href={`/order/${item.id}`} class="inline-flex h-10 min-w-[200px] items-center justify-center rounded bg-[#3e6ae1] px-6 text-sm font-medium text-white transition-colors hover:bg-[#3457b1]">Order Now</a>
+  </div>
+
+  <div class="mt-10 aspect-[4/3] overflow-hidden rounded bg-[#f4f4f4] sm:aspect-[2/1]"><LineupVisual name={item.name} image={item.image}/></div>
+
+  <ul class="mt-12 grid gap-x-12 gap-y-10 md:grid-cols-3">
+    {features.map(({title, text}) => (
+      <li>
+        <h2 class="text-xl font-medium leading-7">{title}</h2>
+        <p class="mt-2 text-sm leading-6 text-[#5c5e62]">{text}</p>
+      </li>
+    ))}
+  </ul>
+
+  <section class="mt-16">
+    <h2 class="text-2xl font-medium leading-8">Specs</h2>
+    <dl class="mt-4 divide-y divide-[#e2e3e5] text-sm">
+      {specs.map(({label, value}) => (
+        <div class="flex justify-between gap-6 py-4">
+          <dt class="text-[#5c5e62]">{label}</dt>
+          <dd class="font-medium">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+</PageLayout>

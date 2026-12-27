@@ -1,0 +1,87 @@
+---
+import { vehicles } from "../data/lineup";
+import { locations } from "../data/menu";
+import PageLayout from "../layouts/PageLayout.astro";
+
+const places = locations.filter(({ demoDrives }) => demoDrives);
+const times = ["10:00 AM", "11:30 AM", "1:00 PM", "2:30 PM", "4:00 PM"];
+
+const field = "mt-2 h-10 w-full rounded border-2 border-transparent bg-[#f4f4f4] px-3 text-sm outline-none focus-visible:border-[#3e6ae1]";
+---
+
+<PageLayout title="Demo Drive">
+  <div class="mx-auto max-w-[640px]">
+    <h1 class="text-[40px] font-medium leading-[48px] tracking-[-0.6px]">Demo Drive</h1>
+    <p class="mt-2 text-base leading-6 text-[#5c5e62]">Pick a car, a place and a time. This form is simulated: nothing you enter is sent or saved.</p>
+
+    <form id="demo-drive" class="mt-10 space-y-8">
+      <fieldset>
+        <legend class="text-sm font-medium">Model</legend>
+        <div class="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {vehicles.map(({id, name}, index) => (
+            <label class="flex h-12 cursor-pointer items-center justify-center rounded border-2 border-[#d0d1d2] text-sm font-medium transition-colors has-checked:border-[#3e6ae1] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[#3e6ae1]">
+              <input type="radio" name="model" value={name} data-model={id} checked={index === 0} class="sr-only"/>
+              {name}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <label class="block text-sm font-medium">
+        Location
+        <select name="place" class={field}>
+          {places.map(({name}) => <option value={name}>{name}</option>)}
+        </select>
+      </label>
+
+      <div class="grid gap-x-6 gap-y-8 sm:grid-cols-2">
+        <label class="block text-sm font-medium">
+          Date
+          <input type="date" name="date" required class={field}>
+        </label>
+        <label class="block text-sm font-medium">
+          Time
+          <select name="time" class={field}>
+            {times.map((time) => <option>{time}</option>)}
+          </select>
+        </label>
+      </div>
+
+      <div>
+        <button class="h-10 w-full cursor-pointer rounded bg-[#3e6ae1] text-sm font-medium text-white transition-colors hover:bg-[#3457b1]">Schedule demo drive</button>
+        <p id="demo-drive-note" role="status" class="mt-3 min-h-5 text-sm text-[#5c5e62]"></p>
+      </div>
+    </form>
+  </div>
+</PageLayout>
+
+<script>
+  const form = document.querySelector("#demo-drive") as HTMLFormElement;
+  const note = document.querySelector("#demo-drive-note") as HTMLElement;
+  const date = form.elements.namedItem("date") as HTMLInputElement;
+
+  // The product sections link here with their model in the hash.
+  const pickModel = () => {
+    const model = form.querySelector<HTMLInputElement>(`[data-model="${CSS.escape(location.hash.slice(1))}"]`);
+    if (model) model.checked = true;
+  };
+  window.addEventListener("hashchange", pickModel);
+  pickModel();
+
+  // Earliest slot is tomorrow, in the visitor's own time zone.
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const pad = (value: number) => String(value).padStart(2, "0");
+  date.min = `${tomorrow.getFullYear()}-${pad(tomorrow.getMonth() + 1)}-${pad(tomorrow.getDate())}`;
+  if (!date.value) date.value = date.min;
+
+  form.addEventListener("change", () => {
+    note.textContent = "";
+  });
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const day = new Date(`${data.get("date")}T00:00`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+    note.textContent = `${data.get("model")} at ${data.get("place")}, ${day} at ${data.get("time")}. This is a simulated page, so nothing was booked.`;
+  });
+</script>
