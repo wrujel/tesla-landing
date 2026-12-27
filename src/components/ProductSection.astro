@@ -1,8 +1,8 @@
 ---
-const {src, title, description, underline=true} = Astro.props
+const {id, src, title, description, underline=true, secondaryAction="Demo Drive"} = Astro.props
 ---
 
-<section class="landing-section h-screen w-screen z-10 bg-black relative overflow-hidden text-center pr-4" data-header-color="black">
+<section id={id} class="landing-section h-screen w-screen z-10 bg-black relative overflow-hidden text-center pr-4" data-header-color="black">
   <div class="relative z-30 h-full flex flex-col">
     <h2 class="text-black mt-[236px] text-[40px] pt-[1px] font-medium leading-[48px] tracking-[-0.6px]">{title}</h2>
     <a class={`text-black text-sm font-normal pt-[6px] pb-4 ${underline ? 'underline underline-offset-[3px]' : ''}`}>{description}</a>
@@ -13,13 +13,15 @@ const {src, title, description, underline=true} = Astro.props
           <a href="#" class="pr-[1px]">Order Now</a>
         </div>
         <div class="text-[#393c41] bg-[#e3e3e3] text-sm font-medium border-[3px] border-[#e3e3e3] leading-4 rounded px-6 py-1 inline-flex min-w-[264px] h-[40px] items-center justify-center cursor-pointer sm:ml-[9px]">
-          <a href="#">Demo Drive</a>
+          <a href="#">{secondaryAction}</a>
         </div>
       </div>
     </div>
   </div>
 
   <div class="absolute top-0 -left-2">
-    <img src={src} alt="Accesories" class="h-screen w-screen object-cover object-center">
+    <slot name="background">
+      <img src={src} alt={title} class="h-screen w-screen object-cover object-center">
+    </slot>
   </div>
 </section>

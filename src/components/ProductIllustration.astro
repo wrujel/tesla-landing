@@ -1,0 +1,116 @@
+---
+import CarIllustration from "./CarIllustration.astro";
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+---
+
+{id === "diecast" ? (
+  <CarIllustration color="#c4202f" class="w-full h-full p-[10%]"/>
+) : (
+  <svg class="w-full h-full" viewBox="0 0 200 200" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    {id === "wall-connector" && (
+      <Fragment>
+        <path d="M84 126C70 178 38 170 44 122C49 84 60 62 82 54" stroke="#23272f" stroke-width="6"/>
+        <path d="M116 126C130 182 164 170 158 128" stroke="#23272f" stroke-width="6"/>
+        <path d="M150 92H166L163 128H153Z" fill="#23272f"/>
+        <rect x="72" y="34" width="56" height="100" rx="12" fill="#fff" stroke="#c9cdd2" stroke-width="1.5"/>
+        <path d="M100 48V88" stroke="#35c46a" stroke-width="3"/>
+        <rect x="88" y="112" width="24" height="3" rx="1.5" fill="#c9cdd2"/>
+      </Fragment>
+    )}
+    {id === "mobile-connector" && (
+      <Fragment>
+        <path d="M100 74C100 34 38 34 38 74V128" stroke="#23272f" stroke-width="6"/>
+        <path d="M100 128C100 172 162 172 162 124V96" stroke="#23272f" stroke-width="6"/>
+        <rect x="80" y="66" width="40" height="70" rx="10" fill="#2f343d"/>
+        <path d="M94 82H106M94 90H106" stroke="#35c46a" stroke-width="3"/>
+        <rect x="26" y="122" width="24" height="26" rx="5" fill="#2f343d"/>
+        <path d="M33 148V158M43 148V158" stroke="#9da2aa" stroke-width="4"/>
+        <path d="M152 58H172L169 98H155Z" fill="#2f343d"/>
+        <circle cx="162" cy="70" r="4" fill="#9da2aa"/>
+      </Fragment>
+    )}
+    {id === "phone-charger" && (
+      <Fragment>
+        <ellipse cx="100" cy="160" rx="54" ry="5" fill="#171a20" opacity="0.12"/>
+        <path d="M58 150H142L134 158H66Z" fill="#9da2aa"/>
+        <path d="M72 132H128L134 150H66Z" fill="#c9cdd2"/>
+        <rect x="70" y="38" width="60" height="110" rx="10" fill="#1d2026"/>
+        <rect x="74" y="42" width="52" height="102" rx="7" fill="#343b48"/>
+        <circle cx="100" cy="92" r="17" stroke="#6f7988" stroke-width="3"/>
+        <path d="M102 81L94 94H106L98 104" stroke="#35c46a" stroke-width="3.5"/>
+      </Fragment>
+    )}
+    {id === "floor-liners" && (
+      <Fragment>
+        <path d="M34 62C34 52 42 46 52 46H86C94 46 96 52 96 60V146C96 154 92 158 84 158H46C38 158 34 154 34 146Z" fill="#2f343d"/>
+        <path d="M166 62C166 52 158 46 148 46H114C106 46 104 52 104 60V146C104 154 108 158 116 158H154C162 158 166 154 166 146Z" fill="#2f343d"/>
+        <path d="M46 66H84M46 78H84M46 90H84M46 102H84M46 114H84M46 126H84M46 138H84M116 66H154M116 78H154M116 90H154M116 102H154M116 114H154M116 126H154M116 138H154" stroke="#59616e" stroke-width="4"/>
+      </Fragment>
+    )}
+    {id === "roof-rack" && (
+      <Fragment>
+        <path d="M30 78L152 58" stroke="#2f343d" stroke-width="11"/>
+        <path d="M48 136L170 116" stroke="#2f343d" stroke-width="11"/>
+        <path d="M34 75L148 56M52 133L166 114" stroke="#6b7380" stroke-width="2.5"/>
+        <path d="M26 78H42L46 98H24ZM142 58H158L162 78H140ZM44 136H60L64 156H42ZM160 116H176L180 136H158Z" fill="#1d2026"/>
+      </Fragment>
+    )}
+    {id === "key-card" && (
+      <Fragment>
+        <g transform="rotate(-12 100 100)">
+          <rect x="52" y="78" width="112" height="70" rx="8" fill="#fff" stroke="#c9cdd2" stroke-width="1.5"/>
+          <rect x="36" y="56" width="112" height="70" rx="8" fill="#1d2026"/>
+          <path d="M48 112H78" stroke="#59616e" stroke-width="3"/>
+          <path d="M122 82C127 87 127 95 122 100M129 76C138 85 138 97 129 106M115 88C117 90 117 92 115 94" stroke="#c9cdd2" stroke-width="3"/>
+        </g>
+      </Fragment>
+    )}
+    {id === "tee" && (
+      <Fragment>
+        <path d="M74 42L38 60L26 94L50 102L56 88V160H144V88L150 102L174 94L162 60L126 42C120 56 80 56 74 42Z" fill="#23272f"/>
+        <path d="M74 42C80 56 120 56 126 42" stroke="#59616e" stroke-width="3"/>
+        <path d="M84 84H116M84 92H116M84 100H116M88 80V104M96 80V104M104 80V104M112 80V104" stroke="#d5303e" stroke-width="2.5"/>
+      </Fragment>
+    )}
+    {id === "hoodie" && (
+      <Fragment>
+        <path d="M72 50L42 66L26 146L48 152L58 104V162H142V104L152 152L174 146L158 66L128 50Z" fill="#8b919a"/>
+        <path d="M70 52C70 26 130 26 130 52C128 72 112 80 100 80C88 80 72 72 70 52Z" fill="#767c86"/>
+        <path d="M80 52C82 38 118 38 120 52C118 64 108 70 100 70C92 70 82 64 80 52Z" fill="#4b525d"/>
+        <path d="M92 76V98M108 76V98" stroke="#eceef0" stroke-width="3"/>
+        <path d="M76 124H124L132 150H68Z" fill="#767c86"/>
+      </Fragment>
+    )}
+    {id === "cap" && (
+      <Fragment>
+        <path d="M44 118C40 76 66 52 100 52C134 52 152 78 152 118Z" fill="#23272f"/>
+        <path d="M98 52C90 72 88 96 90 118M100 52C124 66 134 92 134 118" stroke="#59616e" stroke-width="2"/>
+        <circle cx="100" cy="51" r="4" fill="#59616e"/>
+        <path d="M88 112C124 108 160 114 182 132C184 138 178 140 172 138C146 130 116 128 88 128C70 128 50 128 44 118Z" fill="#363c47"/>
+      </Fragment>
+    )}
+    {id === "bottle" && (
+      <Fragment>
+        <ellipse cx="100" cy="174" rx="34" ry="4" fill="#171a20" opacity="0.12"/>
+        <path d="M88 26H112V46H88Z" fill="#1d2026"/>
+        <path d="M84 46H116C116 56 128 58 128 72V162C128 168 124 172 118 172H82C76 172 72 168 72 162V72C72 58 84 56 84 46Z" fill="#eceef0" stroke="#c9cdd2" stroke-width="1.5"/>
+        <path d="M116 72V160" stroke="#fff" stroke-width="6"/>
+        <path d="M72 142H128" stroke="#c9cdd2" stroke-width="1.5"/>
+      </Fragment>
+    )}
+    {id === "mug" && (
+      <Fragment>
+        <ellipse cx="92" cy="156" rx="46" ry="5" fill="#171a20" opacity="0.12"/>
+        <path d="M132 78C166 70 168 130 128 126" stroke="#2f343d" stroke-width="10"/>
+        <path d="M48 62H136V136C136 148 128 154 118 154H66C56 154 48 148 48 136Z" fill="#2f343d"/>
+        <ellipse cx="92" cy="62" rx="44" ry="8" fill="#59616e"/>
+        <ellipse cx="92" cy="63" rx="38" ry="5.5" fill="#3b2a20"/>
+      </Fragment>
+    )}
+  </svg>
+)}
